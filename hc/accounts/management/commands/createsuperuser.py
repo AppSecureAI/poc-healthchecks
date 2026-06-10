@@ -5,6 +5,7 @@ from argparse import ArgumentParser
 from getpass import getpass
 from typing import Any
 
+from django.contrib.auth import password_validation
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand
@@ -82,6 +83,11 @@ class Command(BaseCommand):
             sys.exit(2)
 
         user = _make_user(email)
+        try:
+            password_validation.validate_password(password, user)
+        except ValidationError as e:
+            self.stderr.write("Error: " + " ".join(e.messages))
+            sys.exit(1)
         user.set_password(password)
         user.is_staff = True
         user.is_superuser = True
