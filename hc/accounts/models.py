@@ -392,12 +392,12 @@ class ProjectManager(models.Manager["Project"]):
     ) -> Project | None:
         """Look up project by API key.
 
-        This handles both the old plain text API keys, and the new hashed API keys.
-        For the hashed API keys, it looks up project by the first 8 characters of the
+        This handles both the old plain text API keys, and the new HMAC-keyed API keys.
+        For the HMAC-keyed API keys, it looks up project by the first 8 characters of the
         random part of the key, then calls Project.compare_api_key().
         """
 
-        # Hashed keys
+        # HMAC-keyed API keys
         if accept_rw and api_key.startswith("hcw_"):
             secret8 = api_key[4:12]
             for project in Project.objects.filter(api_key__startswith=secret8):
