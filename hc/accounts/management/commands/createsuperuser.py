@@ -5,6 +5,7 @@ from argparse import ArgumentParser
 from getpass import getpass
 from typing import Any
 
+from django.contrib.auth import password_validation
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand
@@ -31,6 +32,13 @@ class Command(BaseCommand):
     def validate_password(self, password: str) -> str | None:
         if password.strip() == "":
             self.stderr.write("Error: Blank passwords aren't allowed.")
+            return None
+
+        try:
+            password_validation.validate_password(password)
+        except ValidationError as e:
+            for message in e.messages:
+                self.stderr.write("Error: " + message)
             return None
 
         return password
