@@ -813,7 +813,14 @@ def check_badge(
 @csrf_exempt
 @require_POST
 def notification_status(request: HttpRequest, code: UUID) -> HttpResponse:
-    """Handle notification delivery status callbacks."""
+    """Handle notification delivery status callbacks.
+
+    CSRF exemption is intentional: this endpoint receives server-to-server
+    webhook callbacks from third-party providers (e.g., Twilio) that cannot
+    include Django CSRF tokens. The per-notification UUID code in the URL
+    path is a cryptographically random, short-lived (1-hour TTL) secret that
+    serves as the CSRF-equivalent anti-forgery control for this endpoint.
+    """
 
     try:
         cutoff = now() - td(hours=1)
