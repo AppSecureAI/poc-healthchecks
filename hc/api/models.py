@@ -423,7 +423,8 @@ class Check(models.Model):
     @property
     def unique_key(self) -> str:
         code_half = self.code.hex[:16]
-        return hashlib.sha1(code_half.encode()).hexdigest()
+        hashed = hashlib.sha256(code_half.encode()).hexdigest()
+        return hashed
 
     def filter_any(self) -> bool:
         return self.filter_subject or self.filter_body or self.filter_http_body
@@ -1430,7 +1431,7 @@ class TokenBucket(models.Model):
         email = mailbox + "@" + domain
 
         salted_encoded = (email + settings.SECRET_KEY).encode()
-        hashed = hashlib.sha1(salted_encoded).hexdigest()
+        hashed = hashlib.sha256(salted_encoded).hexdigest()
 
         # 20 login attempts for a single email per hour:
         return TokenBucket.authorize(f"em-{hashed}", 20, 3600)
@@ -1445,7 +1446,7 @@ class TokenBucket(models.Model):
     @staticmethod
     def authorize_login_password(email: str) -> bool:
         salted_encoded = (email + settings.SECRET_KEY).encode()
-        hashed = hashlib.sha1(salted_encoded).hexdigest()
+        hashed = hashlib.sha256(salted_encoded).hexdigest()
 
         # 20 password attempts per day
         return TokenBucket.authorize(f"pw-{hashed}", 20, 3600 * 24)
@@ -1458,7 +1459,7 @@ class TokenBucket(models.Model):
     @staticmethod
     def authorize_signal(phone: str) -> bool:
         salted_encoded = (phone + settings.SECRET_KEY).encode()
-        hashed = hashlib.sha1(salted_encoded).hexdigest()
+        hashed = hashlib.sha256(salted_encoded).hexdigest()
 
         # 6 messages for a single recipient per minute:
         return TokenBucket.authorize(f"signal-{hashed}", 6, 60)
@@ -1473,7 +1474,7 @@ class TokenBucket(models.Model):
     @staticmethod
     def authorize_pushover(user_key: str) -> bool:
         salted_encoded = (user_key + settings.SECRET_KEY).encode()
-        hashed = hashlib.sha1(salted_encoded).hexdigest()
+        hashed = hashlib.sha256(salted_encoded).hexdigest()
 
         # 6 messages for a single user key per minute:
         return TokenBucket.authorize(f"po-{hashed}", 6, 60)
@@ -1481,7 +1482,7 @@ class TokenBucket(models.Model):
     @staticmethod
     def authorize_ntfy(server: str, topic: str) -> bool:
         salted_encoded = f"{server}-{topic}-{settings.SECRET_KEY}".encode()
-        hashed = hashlib.sha1(salted_encoded).hexdigest()
+        hashed = hashlib.sha256(salted_encoded).hexdigest()
 
         # 6 messages for a single topic per minute:
         return TokenBucket.authorize(f"ntfy-{hashed}", 6, 60)
